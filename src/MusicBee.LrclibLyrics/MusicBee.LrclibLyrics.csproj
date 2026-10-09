@@ -5,7 +5,7 @@
     <ProjectGuid>{68F4A00C-7D05-4AD4-9FE3-94F31D047B6C}</ProjectGuid>
     <OutputType>Library</OutputType>
     <RootNamespace>MusicBeePlugin</RootNamespace>
-    <AssemblyName>MusicBee.LrclibLyrics</AssemblyName>
+    <AssemblyName>mb_LrclibLyrics</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <LangVersion>7.3</LangVersion>

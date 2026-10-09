@@ -46,9 +46,49 @@ MusicBee の歌詞プロバイダとして LRCLIB から再生中の曲の歌詞
 
 ## ビルド
 
-1. Visual Studio 2022 で `MusicBee.LrclibLyrics.sln` を開きます。
-2. **.NET desktop development** ワークロードと .NET Framework 4.8 Developer Pack を利用可能にします。
-3. `Release | Any CPU` をビルドします。
+このリポジトリは従来形式の `.csproj` を使い、.NET Framework 4.8、C# 7.3 を対象とします。Visual Studio 本体は必須ではありません。VS Code は編集に使い、ビルドには Visual Studio Build Tools 2022 の MSBuild を使えます。
+
+### Visual Studio Build Tools 2022 と VS Code
+
+1. [Visual Studio Build Tools 2022 のインストーラー](https://aka.ms/vs/17/release/vs_buildtools.exe) をダウンロードして起動します。ワークロードとコンポーネント名は [Microsoft Learn](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022) で確認できます。
+2. 「ワークロード」で **.NET desktop build tools** を選びます。このワークロードには MSBuild と C# コンパイラーが含まれます。
+3. 「個別のコンポーネント」で **.NET Framework 4.8 SDK** と **.NET Framework 4.8 targeting pack** が選択されていることを確認します。後者がない場合は追加してインストールします。
+4. Visual Studio Installer でインストールを完了します。VS Code は別途インストールしてください。
+
+このプロジェクトに必要なのは .NET Framework 4.8 の SDK と targeting pack です。これは現行版の「.NET SDK」とは別のコンポーネントです。最新の .NET SDK はこの従来形式プロジェクトのビルドには不要なので、選択されている場合は外せます。.NET Framework 4.8 Developer Pack を個別に使う場合は [Microsoft のダウンロード ページ](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) から入手できます。
+
+### PowerShell 7 からのビルド
+
+リポジトリのルートで実行します。通常の PowerShell 7 では `msbuild` が `PATH` にないことがあるため、[`vswhere.exe` の MSBuild 検索例](https://github.com/microsoft/vswhere/wiki/Find-MSBuild)を使い、Visual Studio Build Tools 2022 に含まれる MSBuild を探せます。
+
+```powershell
+$programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+$vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
+if (-not (Test-Path -LiteralPath $vswhere)) { throw 'vswhere.exe was not found. Install Visual Studio Build Tools 2022.' }
+
+$msbuild = & $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+if (-not $msbuild) { throw 'MSBuild.exe was not found. Install the .NET desktop build tools workload.' }
+
+& $msbuild .\MusicBee.LrclibLyrics.sln /p:Configuration=Release '/p:Platform=Any CPU'
+if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE." }
+```
+
+Developer PowerShell for Visual Studio 2022 を使う場合は、同じくリポジトリのルートで次を実行できます。
+
+```powershell
+msbuild MusicBee.LrclibLyrics.sln /p:Configuration=Release '/p:Platform=Any CPU'
+```
+
+### Visual Studio 2022 でのビルド
+
+Visual Studio 2022 を使う場合は、`MusicBee.LrclibLyrics.sln` を開き、`Release | Any CPU` をビルドします。Visual Studio Installer で .NET desktop development ワークロードと .NET Framework 4.8 Developer Pack を利用可能にしてください。
+
+### 出力先
+
+- Debug: `src/MusicBee.LrclibLyrics/bin/Debug/mb_LrclibLyrics.dll`
+- Release: `src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll`
+
+ファイル名を変更せず、そのまま MusicBee の `Plugins` フォルダーへ配置できます。
 
 MusicBee は 64-bit Windows 上でも 32-bit プロセスとして動作するため、依存するネイティブ DLL を追加する場合は x86 互換性に注意してください。本プラグインはマネージド DLL のみです。
 

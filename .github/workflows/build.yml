@@ -16,7 +16,8 @@ jobs:
         id: metadata
         shell: pwsh
         run: |
-          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/MusicBee.LrclibLyrics.dll'
+          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll'
+          if (-not (Test-Path -LiteralPath $pluginDll -PathType Leaf)) { throw "Build output was not found: $pluginDll" }
           $assemblyVersion = [System.Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version
           $fileVersion = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($pluginDll).FileVersion
           if ($assemblyVersion.ToString(4) -ne $fileVersion) { throw "Assembly version ($assemblyVersion) and file version ($fileVersion) do not match." }
@@ -29,7 +30,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path package -Force | Out-Null
-          Copy-Item src/MusicBee.LrclibLyrics/bin/Release/MusicBee.LrclibLyrics.dll package/mb_LrclibLyrics.dll
+          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll'
+          if (-not (Test-Path -LiteralPath $pluginDll -PathType Leaf)) { throw "Build output was not found: $pluginDll" }
+          Copy-Item -LiteralPath $pluginDll -Destination package
       - uses: actions/upload-artifact@v6
         with:
           name: mb_LrclibLyrics-v${{ steps.metadata.outputs.plugin_version }}-${{ steps.metadata.outputs.short_sha }}

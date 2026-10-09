@@ -31,7 +31,8 @@ jobs:
         env:
           TAG_VERSION: ${{ steps.validate-tag.outputs.version }}
         run: |
-          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/MusicBee.LrclibLyrics.dll'
+          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll'
+          if (-not (Test-Path -LiteralPath $pluginDll -PathType Leaf)) { throw "Build output was not found: $pluginDll" }
           $assemblyVersion = [System.Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version
           $fileVersionText = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($pluginDll).FileVersion
           $fileVersion = [Version]::Parse($fileVersionText)
@@ -52,7 +53,9 @@ jobs:
           RELEASE_ASSET: ${{ steps.validate-tag.outputs.asset_name }}
         run: |
           New-Item -ItemType Directory -Path package -Force | Out-Null
-          Copy-Item src/MusicBee.LrclibLyrics/bin/Release/MusicBee.LrclibLyrics.dll package/mb_LrclibLyrics.dll
+          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll'
+          if (-not (Test-Path -LiteralPath $pluginDll -PathType Leaf)) { throw "Build output was not found: $pluginDll" }
+          Copy-Item -LiteralPath $pluginDll -Destination package
           Copy-Item LICENSE package/LICENSE
           Compress-Archive -Path package/* -DestinationPath $env:RELEASE_ASSET -Force
       - uses: softprops/action-gh-release@v3
