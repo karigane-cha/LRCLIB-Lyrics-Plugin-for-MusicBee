@@ -12,8 +12,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: microsoft/setup-msbuild@v3
       - run: msbuild MusicBee.LrclibLyrics.sln /p:Configuration=Release /p:Platform="Any CPU"
-      - name: Set build metadata
-        id: metadata
+      - name: Verify plugin versions
         shell: pwsh
         run: |
           $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll'
@@ -22,18 +21,3 @@ jobs:
           $fileVersion = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($pluginDll).FileVersion
           if ($assemblyVersion.ToString(4) -ne $fileVersion) { throw "Assembly version ($assemblyVersion) and file version ($fileVersion) do not match." }
           if ($assemblyVersion.Revision -ne 0) { throw "Expected a zero fourth version component, got $assemblyVersion." }
-          $shortSha = ($env:GITHUB_SHA).Substring(0, 7)
-          $pluginVersion = $assemblyVersion.ToString(3)
-          "short_sha=$shortSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "plugin_version=$pluginVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-      - name: Prepare MusicBee plugin package
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Path package -Force | Out-Null
-          $pluginDll = 'src/MusicBee.LrclibLyrics/bin/Release/mb_LrclibLyrics.dll'
-          if (-not (Test-Path -LiteralPath $pluginDll -PathType Leaf)) { throw "Build output was not found: $pluginDll" }
-          Copy-Item -LiteralPath $pluginDll -Destination package
-      - uses: actions/upload-artifact@v6
-        with:
-          name: mb_LrclibLyrics-v${{ steps.metadata.outputs.plugin_version }}-${{ steps.metadata.outputs.short_sha }}
-          path: package

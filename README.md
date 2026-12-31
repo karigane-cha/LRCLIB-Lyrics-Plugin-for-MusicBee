@@ -26,7 +26,11 @@ MusicBee の歌詞プロバイダとして LRCLIB から再生中の曲の歌詞
 
 ## 導入方法
 
-1. GitHub Actions のアーティファクトまたは Release からインストール用 ZIP をダウンロードし、MusicBee のプラグインインストール機能で ZIP を指定します。手動で配置する場合は、ZIP 内の `mb_LrclibLyrics.dll` を MusicBee の `Plugins` フォルダーへコピーし、MusicBee を再起動します。
+現在、安全性に関する修正および検証を進めているため、GitHub Actions による新しいインストール用成果物の公開を一時停止しています。必要な修正と検証が完了した後、成果物の公開を再開する予定です。
+
+GitHub Actions ではビルド検証を継続します。今回のソース変更は公開済みの v0.1.1 には含まれません。v0.1.1 には冒頭の注意事項が引き続き適用されます。今回、新しい正式 Release は作成しません。
+
+1. [公開済み v0.1.1](https://github.com/karigane-cha/LRCLIB-Lyrics-Plugin-for-MusicBee/releases/tag/v0.1.1) からインストール用 ZIP をダウンロードし、MusicBee のプラグイン インストール機能で ZIP を指定します。手動で配置する場合は、ZIP 内の `mb_LrclibLyrics.dll` を MusicBee の `Plugins` フォルダーへコピーし、MusicBee を再起動します。
 2. MusicBee のプラグイン画面で「プラグイン情報」をクリックするとバージョンなどを確認できます。「プラグイン設定」をクリックすると設定項目をポップアップで編集できます。
 3. MusicBee の **編集 > 設定 > タグ(2) > 歌詞** で、歌詞プロバイダ `LRCLIB` を有効にし、必要に応じて優先順位を上げます。
 
@@ -96,7 +100,7 @@ MusicBee は 64-bit Windows 上でも 32-bit プロセスとして動作する�
 
 ## リリース作成
 
-GitHub Actions の Build artifact は `mb_LrclibLyrics-v<バージョン>-<短縮コミット ID>.zip` という名前で作成します。Release workflow は `v*` タグの push で起動し、タグは `vX.Y.Z` 形式である必要があります。ビルドした DLL の Assembly version と File version がタグのバージョンに一致しない場合、workflow は失敗し、GitHub Release は作成されません。一致した場合は `mb_LrclibLyrics-vX.Y.Z.zip` を作成して GitHub Release に添付します。ZIP には `mb_LrclibLyrics.dll` と `LICENSE` のみを含みます。
+Release workflow は `v*` タグの push で起動し、タグは `vX.Y.Z` 形式である必要があります。ビルドした DLL の Assembly version と File version がタグのバージョンに一致しない場合、workflow は失敗し、GitHub Release は作成されません。一致した場合は `mb_LrclibLyrics-vX.Y.Z.zip` を作成して GitHub Release に添付します。ZIP には `mb_LrclibLyrics.dll` と `LICENSE` のみを含みます。
 
 ## 今後追加を検討している機能
 
