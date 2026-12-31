@@ -73,21 +73,23 @@ Do not merge, ship, or enable an unapproved embedded-lyrics implementation. Reta
 
 Examples:
 
-- Phase-specific investigation reports, approval records, audit reports, exploratory designs, interim verification reports, and raw reproduction evidence.
+- Phase-specific investigation reports, approval records, audit reports, exploratory designs, interim verification reports, raw reproduction evidence, and synthetic media made for isolated research or diagnostics.
 - MusicBee logs, diagnostic traces, environment dumps, screenshots, temporary scripts, one-off harness outputs, local manifests, checksums, and crash/recovery artifacts.
 - Music files, embedded/external lyrics test copies from the user's library, backups, private metadata, personal paths, credentials, diagnostic DLLs, and generated build outputs.
 
-Use an existing ignored private working directory; if none is established, prefer `.research/` with separate subdirectories for Phase 4 and repository audits, for example:
+Use the repository's established directories:
 
-- `.research/phase-4/<subphase>/`
-- `.research/repository-audit/reports/`
-- `.research/repository-audit/evidence/`
+- Keep product sources in `src/` and maintain the solution's link to the root `MusicBeeInterface.cs`. Keep permanent regression sources and publishable fixtures in `tests/`, build and packaging scripts in `build/`, workflow definitions in `.github/workflows/`, and public documentation and its assets in `docs/`, the root README, and `img/`.
+- Store long-term private research under `.research/`. Use `.research/phase-4/<subphase>/` for Phase 4 and `.research/repository-audit/` for audit reports, evidence, and remediation records. Keep isolated research test inputs and H0/H1 diagnostic binaries, collectors, fixtures, and evidence with their owning research phase. Preserve explicit research build paths.
+- Use `.work/` for short-lived experiments and temporary files. Keep ad hoc probes, logs, and research reports out of the repository root. Both root directories are private and excluded from Git.
+- Keep normal build outputs in the project-defined `bin/` and `obj/` paths. Preserve the separation of ordinary, distribution, and research outputs. Keep local packaging trials in the approved output location or an ignored workspace. Keep machine-specific IDE settings out of Git and review any proposed shared IDE settings as public inputs.
+- Before creating a directory, check the existing layout, build and script references, and applicable ignore rules. Before moving a private artifact, verify Git status, dependencies, destination exclusion and name availability, and compare SHA-256 before and after. Preserve historical path references and backups. Obtain approval before removing evidence or relocating tracked files or existing H0 diagnostic binaries and collectors.
 
 Before writing artifacts, verify that the location is actually ignored using `git check-ignore`. Do not assume `.research/` is already ignored. If necessary, use a narrowly scoped local Git exclude or an authorized `.gitignore` change. Never force-add excluded artifacts. Do not delete evidence merely to obtain a clean Git status.
 
 Permanent source code, maintained automated tests using suitable synthetic or authorized fixtures, build configuration, public usage documentation, release procedures, this file, and authorized ignore rules may be tracked when required by the task. Do not use `docs/` to publish private investigation material or unverified conclusions.
 
-If existing private research material is already tracked, preserve it and report its status. Do not silently untrack, delete, rewrite history, or change unrelated staged files.
+Check tracking independently of ignore rules. If existing private research material is already tracked, preserve it and report its status. Do not silently untrack, delete, rewrite history, or change unrelated staged files.
 
 ## 7. Git and release operations
 
@@ -101,7 +103,7 @@ git diff --cached --name-status
 
 Before any authorized staging, commit, or publication:
 
-1. Review the full intended change, including untracked files.
+1. Review the full intended change, including untracked files. Verify that required public inputs are visible and that no private, unapproved, or unclassified files enter the candidate. Check for credentials and dependencies on private artifacts.
 2. Stage only explicit, approved paths. Do not use `git add .`, `git add -A`, or `git commit -a`.
 3. Inspect `git diff --cached --name-status` and `git diff --cached --stat`, and review the staged content for unintended changes and prohibited artifacts.
 4. Do not commit or publish while private investigation artifacts or unrelated changes remain in the intended commit. Preserve the owner's staged work and report any conflict.
